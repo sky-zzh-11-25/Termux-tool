@@ -1,0 +1,3 @@
+# 系统依赖
+# - Python 3.6+
+# - file 命令（通常已预装在 Linux/macOS 中）
