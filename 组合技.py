@@ -237,9 +237,13 @@ class 组合技():
             文件路径 = os.path.join(self.第一, 文件)
             if not os.path.isfile(文件路径) or 文件[0] == ".":
                 continue
-            if 文件 == self.主文件名:
-                continue
+            # 获取正在运行的脚本的绝对路径
+            本脚本路径 = os.path.realpath(__file__)
+            # 获取当前遍历文件的绝对路径
+            当前文件路径 = os.path.realpath(os.path.join(self.第一, 文件))
 
+            if 当前文件路径 == 本脚本路径:
+                continue
             if 文件路径 in 类型缓存:
                 原文 = 类型缓存[文件路径]
             else:
@@ -272,7 +276,6 @@ class 组合技():
                 shutil.move(文件路径, os.path.join(self.第一,不常见[后缀]))
                 if not self.静默:
                     self.打印(f"   📦 {文件} → {不常见[后缀]}", 颜色.绿色)
-
         for 文件夹 in 所有文件夹:
             p = os.path.join(self.第一, 文件夹)
             if os.path.exists(p) and not os.listdir(p):
@@ -463,10 +466,36 @@ class 组合技():
                 文件类型 = 类型
                 break
 
-        if not 文件类型:
-            self.打印(f'❌ 无法识别文件类型', 颜色.红色)
-            return
 
+        if not 文件类型:
+            # 垫底机制：靠后缀名识别
+            _, 后缀 = os.path.splitext(self.第一)
+            后缀映射 = {
+                '.py': 'Python 脚本',
+                '.sh': 'Shell 脚本',
+                '.bash': 'Bash Shell 脚本',
+                '.rb': 'Ruby 脚本',
+                '.pl': 'Perl 脚本',
+                '.lua': 'Lua 脚本',
+                '.php': 'PHP 脚本',
+                '.js': 'JavaScript 源码',
+                '.ts': 'TypeScript 源码',
+                '.css': 'CSS 样式表',
+                '.html': 'HTML 文档',
+                '.json': 'JSON 数据',
+                '.xml': 'XML 文档',
+                '.yaml': 'YAML 数据',
+                '.md': 'Markdown 文档',
+                '.c': 'C 源码',
+                '.cpp': 'C++ 源码',
+                '.rs': 'Rust 源码',
+                '.go': 'Go 源码',
+                '.java': 'Java 源码',
+            }
+            文件类型 = 后缀映射.get(后缀)
+            if not 文件类型:
+                self.打印(f'❌ 无法识别文件类型', 颜色.红色)
+                return
         self.打印(f"📄 文件类型: {文件类型}", 颜色.青色)
 
         命令列表 = 编译命令映射.get(文件类型)
@@ -507,7 +536,7 @@ class 组合技():
             命令参数.append(self.第一)
 
         try:
-            self.打印(f"🔧 执行: {' '.join(命令参数)}", 颜色.青色)
+            self.打印(f"🔧 执行: {' '.join(命令参数)}\n", 颜色.青色)
             result = subprocess.run(命令参数, capture_output=True, text=True)
             if result.stdout:
                 print(result.stdout)
@@ -600,3 +629,4 @@ if __name__ == "__main__":
         print("\n用户中断")
         sys.exit(0)
 
+# 老子的脚本爱咋咋地
